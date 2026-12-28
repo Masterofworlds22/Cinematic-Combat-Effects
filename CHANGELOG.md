@@ -1,8 +1,18 @@
 # Changelog
 
+## 1.0.0 RC 1 · Explosions and craters
+
+- Changed the in-game name from Field Effects to Cinematic Combat Effects. Retained the package ID and automatic CE selection.
+- Focused this build on explosions and their ground marks. Removed ordinary bullet observers, projectile interception hooks and contact rendering.
+- Adapted the 24-cell Patriot self-destruct's procedural column for circular blasts above eight cells, up to and including 50 cells. Retained the original effects on the Patriot itself.
+- Scaled the ground overlay for heavy explosions with a 14.45-cell cap. Blended soot over the fillable antigrain pit. Kept terrain clipping, partial resurfacing, rain and five-day expiry.
+- Moved crater data to optional map fields. Added a load-only reader for both settled and pending marks from the original private playtest.
+- Bounded concurrent effects and preserved native visuals for overflow, unsupported shapes and replaced cell visuals. Declared Better Explosions incompatible.
+- Added reproducible ZIP assembly with licenses and source credits.
+
 ## 0.1.0 · First playtest
 
-The first build was tested under the name **Field Effects** on RimWorld 1.7.5041 rev1065. The source project is now called **Cinematic Combat Effects**. This import retains the original mod metadata and save identifiers.
+The first build was tested under the name **Field Effects** on RimWorld 1.7.5041 rev1065. The 0.1.0 source import retained the original mod metadata and save identifiers.
 
 - Added compact and large blast effects for conventional circular explosions, with different responses to water, hard surfaces and elevated detonations.
 - Added cosmetic craters that survive saving, weather over time and clear as tiles are resurfaced.

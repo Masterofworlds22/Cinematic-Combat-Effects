@@ -10,7 +10,7 @@ Describe what you saw, what you expected and how often it occurs.
 
 ## How can we reproduce it?
 
-Include the weapon, ammunition, target and surface. Mention whether the shot was intercepted, struck a wall or detonated above ground. For a crater issue, include elapsed game time, weather, terrain changes and any save or reload.
+Include the weapon, ammunition, target, surface and approximate blast size. Mention airbursts, overlapping detonations, camera zoom, save or reload, and any other enabled explosion effects. For a crater, include terrain changes, weather and elapsed game time. For duplicate effects, check whether Better Explosions was active.
 
 ## Setup
 

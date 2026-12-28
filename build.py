@@ -8,13 +8,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 INFO = json.loads((ROOT / "build-info.json").read_text(encoding="utf-8"))
 BACKENDS = ("Vanilla", "CE")
 DLL = "FieldEffects.dll"
 METADATA = ("About/About.xml", "LoadFolders.xml")
-NOTICES = ("LICENSE", "LICENSES/Super-Destroyer.txt", "THIRD_PARTY_NOTICES.md")
+NOTICES = ("LICENSE", "LICENSES/Super-Destroyer.txt", "LICENSES/SEAF-Vehicles.txt", "THIRD_PARTY_NOTICES.md")
 
 
 def require(condition, message):
@@ -77,8 +78,9 @@ def inputs(args, variants):
         require(game_version == INFO["gameVersion"], f"Expected {INFO['gameVersion']}, got {game_version}.")
         for path in sources:
             check(path, INFO["sources"][path.name])
-        for rel in METADATA:
-            check(ROOT / "Mod" / rel, INFO["payload"][rel])
+        for rel in (*METADATA, *NOTICES):
+            source = ROOT / "Mod" / rel if rel in METADATA else ROOT / rel
+            check(source, INFO["payload"][rel])
         for name, expected in INFO["compiler"].items():
             check(compiler.with_name(name), expected)
         for name, path in [("Assembly-CSharp.dll", game / "Assembly-CSharp.dll"),
@@ -114,6 +116,30 @@ def compile_variant(backend, work, compiler, sources, common, ce):
     return output
 
 
+def package(work, build, outputs):
+    # Build a reproducible archive strictly from the manifest. Ignore stray files on disk.
+    name = f"CinematicCombatEffects-{INFO['version']}-RW1.7.zip"
+    archive = work / name
+    expected = {"CinematicCombatEffects/" + key: value for key, value in INFO["payload"].items()}
+    require(set(outputs) == set(expected), "The distribution and build record disagree.")
+    with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_STORED) as z:
+        for key in sorted(expected):
+            source = build / key
+            check(source, expected[key])
+            entry = zipfile.ZipInfo(key, tuple(INFO["archiveDate"]) + (0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            z.writestr(entry, source.read_bytes())
+    check(archive, INFO["archiveSha256"])
+    destination = build / name
+    require(destination.resolve() == destination, "Invalid archive destination.")
+    if destination.exists():
+        check(destination, INFO["archiveSha256"])
+    else:
+        archive.rename(destination)
+    print(f"{name}  {digest(destination)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", default=os.getenv("RIMWORLD17"), help="RimWorld 1.7 game directory")
@@ -122,7 +148,11 @@ def main():
     parser.add_argument("--sdk", help="Installed .NET SDK version (prefers the playtest SDK)")
     parser.add_argument("--backend", choices=(*BACKENDS, "both"), default="both")
     parser.add_argument("--verify", action="store_true", help="Require the recorded inputs and output hashes")
+    parser.add_argument("--package", action="store_true", help="Verify both backends and reproduce the recorded ZIP")
     args = parser.parse_args()
+    if args.package:
+        require(args.backend == "both", "Packaging requires both backends.")
+        args.verify = True
     combined = args.backend == "both"
     variants = BACKENDS if combined else (args.backend,)
     configuration = inputs(args, variants)
@@ -139,11 +169,11 @@ def main():
             if args.verify:
                 check(file, INFO["payload"][rel])
             print(f"{backend}  {digest(file)}")
-            outputs["FieldEffects/" + rel if combined else f"{backend}/{DLL}"] = file
+            outputs["CinematicCombatEffects/" + rel if combined else f"{backend}/{DLL}"] = file
         if combined:
             for name in (*METADATA, *NOTICES):
                 source = ROOT / "Mod" / name if name in METADATA else ROOT / name
-                outputs["FieldEffects/" + name] = source
+                outputs["CinematicCombatEffects/" + name] = source
         for name, source in outputs.items():
             file = build / name
             require(source.is_file() and file.resolve() == file, f"Unexpected input or destination for {name}")
@@ -154,7 +184,9 @@ def main():
             shutil.copyfile(source, staged)
             staged.replace(file)
             check(file, digest(source))
-    print("Wrote Build/FieldEffects/" if combined else f"Wrote Build/{args.backend}/{DLL}")
+        if args.package:
+            package(work, build, outputs)
+    print("Wrote Build/CinematicCombatEffects/" if combined else f"Wrote Build/{args.backend}/{DLL}")
 
 
 if __name__ == "__main__":

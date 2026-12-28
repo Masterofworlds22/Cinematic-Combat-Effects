@@ -10,15 +10,18 @@ namespace FieldEffects
     internal sealed class Crater : IExposable, IDisposable
     {
         const int Day=60000, Life=5*Day;
+        const float MaxRadius=14.45f;
         IntVec3 cell;
         int born, rain, seed, lastView;
         float radius;
         List<string> surface;
         Texture2D texture;
         Material mat;
+        // A native antigrain pit remains selectable and fillable. Only the soot over it changes.
+        RimWorld.Crater nativePit;
         bool dirty;
         int Side => 2*Mathf.CeilToInt(radius-.5f)+1;
-        int Scale => Side==3 ? 48 : Side==5 ? 32 : 16;
+        int Scale => Side==3 ? 48 : Side==5 ? 32 : Math.Min(16, 224/Side);
         int Width => Side*Scale;
         float Radius => radius;
         public Crater() { }
@@ -35,8 +38,10 @@ namespace FieldEffects
         internal static Crater Create(Map map, Blast b)
         {
             if (b.center.Fogged(map) || string.IsNullOrEmpty(At(map,b.center))) return null;
+            // Retain the compact bowl. Beyond five cells the scar grows more slowly than the pressure front.
+            float size = .49f + .83f * Mathf.Min(b.radius,5f) + .32f * Mathf.Max(0,b.radius-5f);
             var m = new Crater { cell=b.center, born=b.born, seed=b.seed,
-                radius=Mathf.Clamp((.49f+.83f*b.radius)*(b.hard?.78f:1),.65f,4.45f), surface=new List<string>() };
+                radius=Mathf.Clamp(Mathf.Min(size,MaxRadius)*(b.hard?.78f:1),.65f,MaxRadius), surface=new List<string>() };
             for(int i=0;i<m.Side*m.Side;i++) m.surface.Add(At(map,m.Tile(i)));
             return m;
         }
@@ -49,7 +54,7 @@ namespace FieldEffects
             Scribe_Values.Look(ref radius,"radius");
             Scribe_Collections.Look(ref surface,"terrain",LookMode.Value);
         }
-        internal bool Valid(Map map) => cell.InBounds(map) && float.IsFinite(radius) && radius>=.65f && radius<=4.45f
+        internal bool Valid(Map map) => cell.InBounds(map) && float.IsFinite(radius) && radius>=.65f && radius<=MaxRadius
             && surface!=null && surface.Count==Side*Side && rain>=0 && rain<Life;
         internal bool Weather(Map map,int now)
         {
@@ -119,18 +124,30 @@ namespace FieldEffects
             float chip=Noise(a+dx*9f,b+dz*9f);
             alpha=Mathf.Clamp01(alpha)*Mathf.Clamp01((4.8f-distance)*1.55f);
             alpha*=Mathf.Lerp(.75f+.20f*chip,.56f+.46f*ash,Mathf.Clamp01((distance-1.5f)*.65f));
+            if(nativePit!=null && r<1.78f)
+                alpha*=Mathf.SmoothStep(.57f,1f,r-.78f);
             return new Color(value*1.17f,value*1.03f,value*.90f,alpha);
         }
 
-        void Build()
+        void Build(Map map)
         {
+            nativePit=null;
+            if(radius>=3f)
+                foreach(var thing in cell.GetThingList(map))
+                    if(thing is RimWorld.Crater pit && pit.Position==cell && pit.def.defName=="CraterMedium")
+                    {
+                        nativePit=pit;
+                        break;
+                    }
             if(texture==null)
             {
                 texture=new Texture2D(Width,Width,TextureFormat.RGBA32,false) {
-                    name="Field Effects ground",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp };
+                    name="CCE ground",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp };
                 mat=new Material(ShaderDatabase.Transparent) {
-                    name="Field Effects scorch",mainTexture=texture,renderQueue=2889 };
+                    name="CCE scorch",mainTexture=texture };
             }
+            // The game's medium pit uses the transparent queue at 2900.
+            mat.renderQueue=nativePit==null?2889:2901;
             var pixels=new Color32[Width*Width];
             for(int i=0;i<pixels.Length;i++)
             {
@@ -147,10 +164,10 @@ namespace FieldEffects
             int age=now-born+rain;
             if(age<4 || age>=Life) return;
             lastView=now;
-            if(mat==null || dirty)
+            if(mat==null || dirty || (nativePit!=null && !nativePit.Spawned))
             {
                 if(lastBuild==Time.frameCount) return;
-                Build();
+                Build(map);
                 lastBuild=Time.frameCount;
             }
             mat.color=new Color(1,1,1,Mathf.Clamp01((Life-age)/(float)(Life-Day)));
@@ -161,7 +178,7 @@ namespace FieldEffects
         {
             if(mat!=null) UnityEngine.Object.Destroy(mat);
             if(texture!=null) UnityEngine.Object.Destroy(texture);
-            mat=null; texture=null;
+            mat=null; texture=null; nativePit=null;
         }
     }
 }

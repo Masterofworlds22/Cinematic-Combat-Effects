@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Field Effects</name>
+  <name>Cinematic Combat Effects</name>
   <author>Masterofworlds22</author>
   <packageId>mow.fieldeffects</packageId>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
   </modDependencies>
+  <incompatibleWith>
+    <li>nephlite.advexplosions</li>
+  </incompatibleWith>
   <loadAfter>
     <li>brrainz.harmony</li><li>CETeam.CombatExtended</li>
     <li>mow.superdestroyer</li><li>mow.seafweapons.lite</li><li>mow.seafvehicles.patriot</li>
-    <li>superdestroyer.prototype</li><li>seaf.helldivers2.lite</li>
+    <li>seaf.vehicles.patriot</li><li>superdestroyer.prototype</li><li>seaf.helldivers2.lite</li>
   </loadAfter>
-  <description>Private 0.1.0 test. Adds scaled blast plumes, weathering ground marks and surface-specific bullet impacts. Combat Extended is optional. Uses the existing damage and projectile simulation. No weapon patches are required. Test on a separate save.</description>
+  <description>Explosions | 1.0.0 RC 1
+
+Grenades kick up dirt and spray. Larger blasts send out a pressure wave and lift a rolling column of fire and smoke. Ground blasts leave cosmetic craters that fade over five in-game days or faster in rain. Effects follow blast radius, terrain and detonation height. Damage and weapon behavior stay with the game and your combat mods.
+
+Requires Harmony. Combat Extended is optional and detected automatically. Supports conventional circular Bomb and BombSuper blasts up to 50 cells. Incompatible with Better Explosions. Other mods that supply their own blast effects can take precedence. Use one copy only, in place of the old Field Effects test.
+
+Original effects by Masterofworlds22, adapted from Super Destroyer and SEAF Vehicles.
+https://github.com/Masterofworlds22/Super-Destroyer
+https://github.com/Masterofworlds22/SEAF-Vehicles</description>
 </ModMetaData>

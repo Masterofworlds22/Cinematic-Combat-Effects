@@ -3,9 +3,9 @@ using Verse;
 
 namespace FieldEffects
 {
-    // Scaled from Super Destroyer's Eagle, autocannon and Gatling contact renderers.
+    // Scaled from Super Destroyer's Eagle and autocannon renderers.
     // The same eight procedurally generated textures serve every shot. No simulation RNG.
-    internal static class Paint
+    internal static partial class Paint
     {
         internal static float Height => AltitudeLayer.FogOfWar.AltitudeFor() - .025f;
         static int BaseQueue => (MatBases.FogOfWar?.renderQueue ?? 3175) - 9;
@@ -19,8 +19,8 @@ namespace FieldEffects
 
         internal static void Burst(Blast blast, int age, Color sky)
         {
-            if (glow == null) Prepare();
-            if (blast.radius < 1.3f) Compact(blast,age,sky);
+            if (blast.Large) Column(blast,age,sky);
+            else if (blast.radius < 1.3f) Compact(blast,age,sky);
             else Plume(blast,age,sky);
         }
 
@@ -74,7 +74,7 @@ namespace FieldEffects
         static Material Mask(string name,int size,int queue,bool additive,System.Func<float,float,Color> profile)
         {
             var t=new Texture2D(size,size,TextureFormat.RGBA32,false) {
-                name="Field_"+name,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp };
+                name="CCE_"+name,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp };
             var data=new Color32[size*size];
             for (int y=0; y<size; y++)
             for (int x=0; x<size; x++) data[y*size+x]=profile(2f*x/(size-1)-1,2f*y/(size-1)-1);
@@ -84,7 +84,7 @@ namespace FieldEffects
                 name=t.name, mainTexture=t, renderQueue=BaseQueue+queue };
         }
 
-        static void Prepare()
+        internal static void Prepare()
         {
             light=new DrawBatch();
             tint=new MaterialPropertyBlock();
@@ -304,58 +304,6 @@ namespace FieldEffects
                         Sheet(glow,at,.09f+.046f*a,.16f+.083f*speed.MagnitudeHorizontal()*(1-f),
                             speed.AngleFlat(),Color.Lerp(ember,warm,1-f),2.9f*opacity);
                 }
-            }
-        }
-
-        internal static void Contact(Hit h, int age, Color sky)
-        {
-            if (glow == null) Prepare();
-            bool water = h.surface == Surface.Water;
-            bool wood = h.surface == Surface.Wood;
-            bool metal = h.surface == Surface.Metal;
-            bool hard = h.surface == Surface.Hard;
-            int key = h.projectile;
-            Vector3 p = h.point;
-            Vector3 side = new Vector3(h.forward.z,0,-h.forward.x);
-            float a = age, rise = Growth((a+1)*.18f), pulse = Bell(a/1.63f);
-            float size = .76f+.44f*Unit(key);
-            Color dust = water ? new Color(.77f,.93f,1f) : wood ? new Color(.81f,.56f,.28f)
-                : hard || metal ? new Color(.79f,.78f,.73f) : new Color(.88f,.69f,.48f);
-            dust *= Color.Lerp(sky,Color.white,.11f+.74f*pulse);
-            if (water)
-            {
-                float w = (.21f+rise*.84f)*size;
-                Sheet(shock,p,w,w*.68f,0,dust,.79f*(1-Ease(a/19f)));
-            }
-            else if (age < 5)
-            {
-                Sheet(glow,p,.87f*size,.73f*size,0,gold,(metal ? 1.76f : hard ? .98f : .43f)*pulse);
-                Sheet(glow,p,.26f,.24f,0,warm,(metal || hard ? 2.4f : .72f)*pulse);
-            }
-            float width = (.22f+.46f*rise+a*.012f)*size*(metal ? 1 : 1.16f);
-            Vector3 kick = h.forward*(rise*(.06f+.22f*Unit(key+1))) + Vector3.forward*(rise*size*(water ? .52f : .32f));
-            float fade = 1-Ease((a-2)/20f);
-            if (!metal)
-                Sheet(ash,p+kick*.62f,width,width*1.48f,kick.AngleFlat(),dust,.74f*fade);
-            Sheet(smoke,p+kick,width*.77f,width*1.28f,key%80,dust*1.26f,(metal ? .26f : .49f)*fade);
-
-            if (age>=16) return;
-            for (int i=0; i<(metal || wood ? 5 : 4); i++)
-            {
-                int seed = unchecked(key+391*i);
-                float u = Unit(seed+27), f = (a+.35f)/(7+9*u);
-                if (f >= 1) continue;
-                bool spark = metal || (hard && i==0);
-                Vector3 radial = side*(1.4f*Unit(seed+8)-.7f) + h.forward*(Unit(seed+11)-(metal || wood || hard ? -.04f : .37f));
-                if (spark) radial *= 1.6f;
-                float height = (water ? .72f : .43f)*(.51f+.73f*Unit(seed+3));
-                Vector3 at = p+radial*f+Vector3.forward*(4*height*f*(1-f));
-                float angle = (radial+Vector3.forward*(4*height*(1-2*f))).AngleFlat();
-                float opacity = 1-Ease((f-.42f)/.58f);
-                if (spark) Sheet(glow,at,.064f+.048f*u,.14f+.49f*Bell(a/4.1f),angle,
-                    Color.Lerp(warm,ember,f),2.8f*opacity);
-                else Sheet(hard ? slab : grit,at,.059f+.048f*u,(wood ? .22f : .10f)+.14f*Bell(a/4f),angle,
-                    water ? dust*1.42f : dust*(wood ? .67f+u*.56f : .58f),opacity);
             }
         }
     }

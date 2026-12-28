@@ -1,28 +1,44 @@
 # Cinematic Combat Effects
 
-**RimWorld 1.7 · Playtest 0.1.0 · Vanilla combat and Combat Extended**
+**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 1**
 
-[Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** adds blast plumes, weathering craters and material-specific bullet impacts to RimWorld. A grenade throws up a ring of dust, plasteel sheds sparks and rounds striking shallow water send up droplets and ripples.
+A frag grenade kicks dirt out from under its fireball. A mortar shell throws a wider ring of dust and debris. A large warhead lifts a column of smoke with a rolling, incandescent crown. When the smoke clears, a dark bowl and a broken rim show where the blast hit.
 
-The mod observes shared explosion and bullet events. A weapon that uses these paths can pick up the effects without an individual weapon patch. The game and combat mods still handle damage, flight, fragmentation and ammunition.
+[Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** follows the explosion that RimWorld or Combat Extended (CE) creates. Conventional explosives from weapon packs can use the same visuals without per-weapon XML patches. The game and your combat mods remain responsible for ammunition, ballistics, fuses, fragmentation, damage, fires and sound.
 
-## What to expect
+## What changes in play
 
-- **Explosions** scale with blast radius. Surface debris and crater placement respond to terrain and, with Combat Extended (CE), detonation height.
-- **Craters** are visual overlays. They survive saving, fade over up to five in-game days and weather faster in rain. Resurfacing removes the affected portion. The marks leave movement costs and soil fertility intact.
-- **Bullet hits** produce wood splinters, metal sparks, stone chips, dirt spray or water ripples. Direct pawn and corpse hits are excluded.
+| Blast radius | Presentation |
+| --- | --- |
+| Below 1.3 cells | Compact flash, spray or grit and a short smoke trail |
+| 1.3 through 8 cells | Fireball, pressure wave, expanding dust and tumbling debris |
+| Over 8 through 50 cells | A wider front, a rising column and a rolling crown, with a bounded cloud height |
+| Above 50 cells | Original visuals |
 
-The playtest covers conventional circular blasts and common firearm projectiles. Weapons using their own impact or explosion systems may need integration. The mod skips recognized effects owned by Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot to avoid drawing them twice.
+**Craters** are cosmetic overlays. Soil shows a broad disturbance. Hard surfaces get a smaller scar. The artwork leaves terrain, movement cost, fertility and buildings alone. A normal HE mortar can also leave a cleanable blast mark. Antigrain warheads create a real, fillable pit in RimWorld 1.7. Soot blends over its rim and the pit keeps its usual movement penalty. Filling the pit leaves the cosmetic scorch to weather away. Scars last up to five in-game days. Rain at an unroofed center accelerates weathering. Replacing the underlying terrain cuts away the changed tiles on the next weather check, within 250 ticks. A ground mark has a maximum radius of 14.45 cells, independent of the damage radius.
 
-## Requirements and installation
+Water, thick roofs, open space and elevated CE detonations do not receive ground marks. CE heights over 0.35 count as airborne for presentation. The mod waits four ticks for CE to merge blasts before committing the ground mark. A map retains up to 64 marks. The oldest gives way when the next mark arrives.
 
-Use a local copy of RimWorld 1.7 and [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). [Combat Extended](https://github.com/CombatExtended-Continued/CombatExtended) is optional. Neither Super Destroyer nor a weapon pack is required.
+## Install
 
-**The verified 0.1.0 build appears as Field Effects in the mod list.** This source snapshot keeps its original display name, package ID `mow.fieldeffects`, assembly name and save identifiers. Cinematic Combat Effects is the project name. Enable only one copy.
+1. Use RimWorld 1.7 and [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). [Combat Extended](https://github.com/CombatExtended-Continued/CombatExtended) is optional. No expansions, weapon packs, vehicles or Super Destroyer installation are required.
+2. Extract the mod folder into the game's local Mods directory. Check that the path ends in `Mods/CinematicCombatEffects/About/About.xml`. For a source build, copy `Build/CinematicCombatEffects` to the same location.
+3. Keep any old copy of **Field Effects** outside active mod directories. The package ID remains `mow.fieldeffects` for continuity. Enable **Cinematic Combat Effects** after Harmony and CE. [LoadFolders.xml](Mod/LoadFolders.xml) selects one assembly automatically.
+4. **Disable Better Explosions.** The two mods replace the same blast visuals. The metadata declares `nephlite.advexplosions` incompatible.
 
-1. Build both variants using the instructions below. Copy the resulting `Build/FieldEffects` folder into a test installation's `Mods` directory.
-2. Confirm the resulting path is `Mods/FieldEffects/About/About.xml`. Load Field Effects after Harmony and CE, if installed. [LoadFolders.xml](Mod/LoadFolders.xml) selects the appropriate assembly.
-3. Start with a disposable colony or a copy of a save. The mod stores cosmetic ground marks on the map. See the [playtest notes](CHANGELOG.md) for the known CE mid-explosion reload issue.
+### Saves
+
+Start with a backup of your colony. The mod saves the terrain mask, location, age and seed of each ground mark and any marks still in the merge window. Flash and smoke animations are transient. Removing the mod hides its marks. Saving without it discards them from the new save.
+
+If you used the 0.1.0 private playtest, first load a copy of the colony with this version enabled and save into a new slot. The legacy reader converts the old map component to optional fields. Removing the original playtest directly can leave an unresolved component name.
+
+### Scope and compatibility
+
+- The mod follows circular `Bomb` and `BombSuper` events using the stock `BlastDry` cell effect. A weapon that bypasses those events, replaces the cell effect or disables visuals can retain its own presentation. EMP, gas, fire-only damage, custom cell lists, rings, cones and hidden origins are excluded.
+- Recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events keep their own effects. The Patriot self-destruct remains under that mod's control.
+- A map can show 16 simultaneous custom bursts, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
+- This build covers explosions and their aftermath. Bullet contact effects from 0.1.0 are absent. Muzzle flashes and barrel heat are outside this version.
+- A CE 17.8 control with the original test mod absent reproduced load diagnostics for `damagedThings` when saving during an active CE explosion. This project does not patch CE's serializer. See the [changelog](CHANGELOG.md).
 
 ## Build from source
 
@@ -43,35 +59,27 @@ The corresponding command-line options are `--game`, `--harmony` and `--ce`. The
 
 | Command | Result |
 | --- | --- |
-| `python build.py` | Both backends, XML and notices under `Build/FieldEffects/` |
-| `python build.py --backend Vanilla` | `Build/Vanilla/FieldEffects.dll` without requiring CE |
-| `python build.py --backend CE` | `Build/CE/FieldEffects.dll` with the CE integration enabled |
-| `python build.py --verify` | Both backends with strict checks against the recorded inputs and output digests |
+| `python build.py` | Both backends, metadata, three license texts and source notices under `Build/CinematicCombatEffects/` |
+| `python build.py --backend Vanilla` | Vanilla DLL under `Build/Vanilla/` without CE |
+| `python build.py --backend CE` | CE DLL under `Build/CE/` |
+| `python build.py --verify` | Verify source, metadata, notices, compiler, dependency and DLL hashes against [build-info.json](build-info.json) |
+| `python build.py --package` | Verify both backends and reproduce the recorded ZIP under `Build/` |
 
-The single-backend commands are for development. Use the combined output for a complete test installation. Generated files, game assemblies, dependency binaries and media stay outside Git.
+The reference build uses RimWorld 1.7.5041 rev1065, CE 17.8.0.0, Harmony for 1.7, and .NET SDK 6.0.202. The ordered game references and SHA-256 digests identify the exact local inputs. Development builds may use another compatible SDK via `--sdk`. After a source change, use the ordinary build until the new version has its own reviewed record.
 
-### Reproduce the playtest
+## Source and credits
 
-The original environment used RimWorld **1.7.5041 rev1065**, Combat Extended **17.8.0.0** and .NET SDK **6.0.202**. The script prefers that SDK if installed. Use `--sdk` to select another installed SDK. Compiler or dependency updates may change the result.
-
-[build-info.json](build-info.json) records the version, source order, reference names and SHA-256 digests. Strict verification compares the selected DLLs and original XML with the 0.1.0 package. The combined build also includes the license documents, which were absent from the historical ZIP. Verification checks the payload independently of archive compression.
-
-## Code and credits
-
-| Area | Source |
+| Area | Code |
 | --- | --- |
-| Explosion, impact and interception hooks | [Hooks.cs](Source/Hooks.cs) |
-| Per-map effect queues, merging and saves | [FieldMap.cs](Source/FieldMap.cs) |
-| Procedural blasts and contact effects | [Paint.cs](Source/Paint.cs) |
-| Crater shape, persistence and weathering | [Crater.cs](Source/Crater.cs) |
+| Detection, ownership, merge and cell tint | [Hooks.cs](Source/Hooks.cs) |
+| Per-map queue and camera visibility | [BlastLayer.cs](Source/BlastLayer.cs) |
+| Procedural masks and regular blasts | [Paint.cs](Source/Paint.cs) |
+| Large pressure fronts and columns | [Column.cs](Source/Column.cs) |
+| Weathering, persistence and migration | [Ground.cs](Source/Ground.cs) and [Crater.cs](Source/Crater.cs) |
 
-Includes work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by **Masterofworlds22**, including the Eagle, autocannon and impact effects adapted for this mod.
+Includes original work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) and [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22**. The Eagle and autocannon effects informed the smaller blasts and craters. The Patriot self-destruct supplied the large-blast choreography.
 
-The [Cinematic Combat Effects Attribution License 1.0](LICENSE) permits modification, forks, maintenance, redistribution and reuse of original work. Keep the license with copies. Public distributions of substantial portions must visibly credit Masterofworlds22 and link to the original project on each listing you control, including Steam Workshop and Nexus Mods descriptions and GitHub READMEs. Keep [Super Destroyer's license](LICENSES/Super-Destroyer.txt) and its credit for the material adapted from that project. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and separate distribution terms.
-
-Example credit for this project
-
-> Includes work from [Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by Masterofworlds22.
+The [Cinematic Combat Effects Attribution License](LICENSE) permits modification, forks, maintenance, redistribution and reuse of original work. Keep the license with copies. When publicly redistributing substantial portions, visibly credit Masterofworlds22 and link to the [original project](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) on each listing you control, including Steam Workshop and Nexus Mods descriptions and GitHub READMEs. Keep the [Super Destroyer](LICENSES/Super-Destroyer.txt) and [SEAF Vehicles](LICENSES/SEAF-Vehicles.txt) license texts and credits with the work adapted from each. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Unofficial community mod
 

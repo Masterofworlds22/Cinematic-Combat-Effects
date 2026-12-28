@@ -4,9 +4,15 @@ The [Cinematic Combat Effects Attribution License 1.0](LICENSE) covers the proje
 
 ## Super Destroyer
 
-Cinematic Combat Effects includes work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by **Masterofworlds22**. The procedural effects in [Paint.cs](Source/Paint.cs) adapt the Eagle, autocannon and Gatling contact renderers. [Crater.cs](Source/Crater.cs) adapts the Eagle ground mark. The portable compiler workflow follows that project's approach.
+Cinematic Combat Effects includes work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by **Masterofworlds22**. The procedural effects in [Paint.cs](Source/Paint.cs) adapt the Eagle and autocannon renderers. The weathering overlay in [Crater.cs](Source/Crater.cs) adapts the Eagle ground mark. The portable compiler workflow follows that project's approach.
 
-The [original Super Destroyer Attribution License 1.0](LICENSES/Super-Destroyer.txt) accompanies this source. Preserve that license and credit when reusing substantial parts of that work. Keep both applicable license texts and these notices with compiled distributions or in their accompanying documentation.
+The [original Super Destroyer Attribution License 1.0](LICENSES/Super-Destroyer.txt) accompanies this source. Preserve that license and credit when reusing substantial parts of that work. Keep the applicable license texts and these notices with compiled distributions or in their accompanying documentation.
+
+## SEAF Vehicles
+
+Cinematic Combat Effects includes work from [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22**. The pressure front, stem, crown and ejecta in [Column.cs](Source/Column.cs) adapt the original procedural rendering code for the Patriot self-destruct. No vehicle models, game assets, sound effects or other recordings are included.
+
+The [original SEAF Vehicles Attribution License 1.0](LICENSES/SEAF-Vehicles.txt) accompanies this source. Retain the notice and terms. Give visible credit and link to the original project when distributing substantial portions publicly.
 
 ## RimWorld
 
