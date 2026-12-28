@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# The verified inputs include both CRLF and LF. Keep their original bytes.
+*.cs -text whitespace=cr-at-eol
+*.xml -text whitespace=cr-at-eol
+/LICENSE -text
+/LICENSES/*.txt -text

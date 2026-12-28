@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Field Effects</name>
+  <author>Masterofworlds22</author>
+  <packageId>mow.fieldeffects</packageId>
+  <modVersion>0.1.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li><li>CETeam.CombatExtended</li>
+    <li>mow.superdestroyer</li><li>mow.seafweapons.lite</li><li>mow.seafvehicles.patriot</li>
+    <li>superdestroyer.prototype</li><li>seaf.helldivers2.lite</li>
+  </loadAfter>
+  <description>Private 0.1.0 test. Adds scaled blast plumes, weathering ground marks and surface-specific bullet impacts. Combat Extended is optional. Uses the existing damage and projectile simulation. No weapon patches are required. Test on a separate save.</description>
+</ModMetaData>
