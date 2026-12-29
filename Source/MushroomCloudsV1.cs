@@ -39,6 +39,7 @@ namespace FieldEffects
 
         // These partner effects originally draw at the signal layer. Share the
         // procedural textures while leaving ordinary blast materials untouched.
+        [StaticConstructorOnStartup]
         internal static partial class Cloud
         {
             static readonly Material ash, smoke, fire, flame, shock, slab, glow;

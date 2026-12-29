@@ -11,7 +11,7 @@ using CombatExtended;
 #endif
 
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.3")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.4")]
 
 namespace FieldEffects
 {
@@ -40,7 +40,7 @@ namespace FieldEffects
             try
             {
                 // Warm the small reusable masks on the main thread before the first firefight.
-                Paint.Prepare();
+                RuntimeHelpers.RunClassConstructor(typeof(Paint).TypeHandle);
                 h.Patch(AccessTools.DeclaredMethod(typeof(DamageWorker), nameof(DamageWorker.ExplosionAffectCell)),
                     transpiler: new HarmonyMethod(typeof(Hooks), nameof(TintCells)) { priority = Priority.Last });
                 if (!tintInstalled) throw new InvalidOperationException("Unrecognized explosion fleck call.");
@@ -52,9 +52,9 @@ namespace FieldEffects
 #if FIELD_CE
                 Observe(typeof(ExplosionCE), nameof(ExplosionCE.StartExplosionCE), nameof(Started));
                 Observe(typeof(ExplosionCE), nameof(ExplosionCE.MergeWith), nameof(Merged), nameof(Merging));
-                Log.Message(Tag + "1.0.0 RC 3 active with Combat Extended");
+                Log.Message(Tag + "1.0.0 RC 4 active with Combat Extended");
 #else
-                Log.Message(Tag + "1.0.0 RC 3 active without Combat Extended");
+                Log.Message(Tag + "1.0.0 RC 4 active without Combat Extended");
 #endif
             }
             catch (Exception ex)
@@ -123,31 +123,58 @@ namespace FieldEffects
             return code;
         }
 
-        static bool Owned(ThingDef def)
+        static bool Lite(ThingDef def)
+        {
+            string id = def?.modContentPack?.PackageIdPlayerFacing;
+            return "mow.seafweapons.lite".Equals(id, StringComparison.OrdinalIgnoreCase)
+                || "seaf.helldivers2.lite".Equals(id, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool Partner(ThingDef def)
         {
             string id = def?.modContentPack?.PackageIdPlayerFacing;
             return "mow.superdestroyer".Equals(id, StringComparison.OrdinalIgnoreCase)
                 || "superdestroyer.prototype".Equals(id, StringComparison.OrdinalIgnoreCase)
-                || "mow.seafweapons.lite".Equals(id, StringComparison.OrdinalIgnoreCase)
-                || "seaf.helldivers2.lite".Equals(id, StringComparison.OrdinalIgnoreCase)
                 || "mow.seafvehicles.patriot".Equals(id, StringComparison.OrdinalIgnoreCase)
                 || "seaf.vehicles.patriot".Equals(id, StringComparison.OrdinalIgnoreCase);
         }
 
-        // A foreign effect that replaces the stock fleck retains the entire blast.
-        static bool Eligible(Explosion e)
+        static bool Owned(ThingDef def) => Lite(def) || Partner(def);
+
+        // Both paths leave foreign cell effects, shaped charges and hidden events alone.
+        static bool Supported(Explosion e)
         {
             if (e == null || !e.Spawned || !e.doVisualEffects || e.damType?.explosionCellFleck?.defName != "BlastDry" ||
                 e.damType.explosionCellMote != null ||
                 (e.damType != DamageDefOf.Bomb && e.damType.defName != "BombSuper") ||
                 !float.IsFinite(e.radius) || e.radius <= 0f || e.radius > Blast.MaxRadius ||
-                e.excludeRadius > 0f || e.overrideCells != null || e.affectedAngle.HasValue ||
-                Owned(e.weapon) || Owned(e.projectile) || Owned(e.instigator?.def)) return false;
+                e.excludeRadius != 0f || e.overrideCells != null || e.affectedAngle.HasValue) return false;
 #if FIELD_CE
             if (e is ExplosionCE ce && (ce.toBeMerged || !float.IsFinite(ce.height) || suppressed.TryGetValue(ce, out _)))
                 return false;
 #endif
             return e.Position.InBounds(e.Map) && !e.Position.Fogged(e.Map);
+        }
+
+        // Automatic observation and both CE merge inputs retain all owner exclusions.
+        // CE merges before the incoming round can confirm its fuse and shield state.
+        static bool Eligible(Explosion e) => Supported(e) &&
+            !Owned(e.weapon) && !Owned(e.projectile) && !Owned(e.instigator?.def);
+
+        internal static bool CanPresentLite(Explosion e)
+        {
+            if (disabled || !tintInstalled || !Supported(e) || e.thingIDNumber <= 0 || e.Map != Find.CurrentMap ||
+                !Lite(e.projectile) || (e.weapon != null && !Lite(e.weapon)) || Partner(e.instigator?.def)) return false;
+#if FIELD_CE
+            // A hit on a wall can still show a burst. Blast.Read applies the stricter ground-mark limit.
+            if (e is not ExplosionCE ce || ce.height >= CollisionVertical.WallCollisionHeight) return false;
+#endif
+            // Preserve native filth and avoid adding a second scar, including GR-8 HE.
+            return e.preExplosionSpawnSingleThingDef?.defName != "Filth_BlastMark"
+                && e.projectile.projectile?.preExplosionSpawnSingleThingDef?.defName != "Filth_BlastMark"
+                && e.postExplosionSpawnSingleThingDef?.defName != "Filth_BlastMark"
+                && e.preExplosionSpawnThingDef?.defName != "Filth_BlastMark"
+                && e.postExplosionSpawnThingDef?.defName != "Filth_BlastMark";
         }
 
         static void Started(Explosion __instance, bool __runOriginal)

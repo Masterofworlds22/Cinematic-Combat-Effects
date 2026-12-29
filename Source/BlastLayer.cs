@@ -84,6 +84,12 @@ namespace FieldEffects
                     blasts.RemoveAt(i);
         }
 
+        internal void Offer(Explosion e)
+        {
+            // A reloaded pending record represents only the forthcoming ground mark.
+            if (FindById(e.thingIDNumber) == null) Register(e);
+        }
+
         internal void Register(Explosion e)
         {
             int now = GenTicks.TicksGame;

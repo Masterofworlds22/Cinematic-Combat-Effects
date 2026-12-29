@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 RC 4 · SEAF Weapons Lite and startup materials
+
+- Added a direct, optional explosion handoff for SEAF Weapons Lite 0.14.0 RC 5 on vanilla combat and Combat Extended. Both package IDs retain their automatic exclusions, so older Lite builds continue to draw their own effects.
+- A confirmed conventional detonation can use one CCE burst and, where appropriate, one cosmetic crater. Elevated CE wall hits can show a burst without a crater. The GR‑8 HE's native blast mark, aerial fuse effects, shield interceptions, utilities, Quasar and plasma effects retain their own presentation.
+- Both the main renderer and its cloud renderer now declare their material initialization to RimWorld. Shared materials initialize once on the main thread, whichever renderer runs first. The change removes the developer warning without changing the cloud artwork.
+- Confirmed an existing CE 17.8 save diagnostic with five active explosions both with and without CCE. The pending cosmetic mark loaded and settled once.
+
 ## 1.0.0 RC 3 · Eagle and Hellbomb clouds
 
 - Added the optional `FieldEffects.MushroomCloudsV1` draw calls for vanilla combat and Combat Extended. The Eagle 500 kg strike uses its 226-tick sequence. The Patriot Hellbomb uses its own 272-tick flash, pressure front, stem, crown and ejecta.

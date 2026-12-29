@@ -5,6 +5,7 @@ namespace FieldEffects
 {
     // Scaled from Super Destroyer's Eagle and autocannon renderers.
     // The same eight procedurally generated textures serve every shot. No simulation RNG.
+    [StaticConstructorOnStartup]
     internal static partial class Paint
     {
         internal static float Height => AltitudeLayer.FogOfWar.AltitudeFor() - .025f;
@@ -24,9 +25,9 @@ namespace FieldEffects
             else Plume(blast,age,sky);
         }
 
-        static Material smoke, ash, flame, fire, shock, glow, grit, slab;
-        static MaterialPropertyBlock tint;
-        static DrawBatch light;
+        static readonly Material smoke, ash, flame, fire, shock, glow, grit, slab;
+        static readonly MaterialPropertyBlock tint;
+        static readonly DrawBatch light;
         const float Tau = Mathf.PI*2;
         static float Sat(float x) => Mathf.Clamp01(x);
         static float Ease(float x) { x=Sat(x); return x*x*(3-2*x); }
@@ -84,7 +85,9 @@ namespace FieldEffects
                 name=t.name, mainTexture=t, renderQueue=BaseQueue+queue };
         }
 
-        internal static void Prepare()
+        // RimWorld can visit Cloud before Paint. The CLR initializes this type
+        // exactly once before Cloud can read any of the shared masks.
+        static Paint()
         {
             light=new DrawBatch();
             tint=new MaterialPropertyBlock();

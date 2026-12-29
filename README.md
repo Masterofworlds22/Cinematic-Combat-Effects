@@ -1,12 +1,12 @@
 # Cinematic Combat Effects
 
-**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 3**
+**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 4**
 
 A frag grenade kicks dirt out from under its fireball. A mortar shell throws a wider ring of dust and debris. A large warhead lifts a column of smoke with a rolling, incandescent crown. When the smoke clears, a dark bowl and a broken rim show where the blast hit.
 
 [Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** follows the explosion that RimWorld or Combat Extended (CE) creates. Conventional explosives from weapon packs can use the same visuals without per-weapon XML patches. The game and your combat mods remain responsible for ammunition, ballistics, fuses, fragmentation, damage, fires and sound.
 
-This is the private RC 3 source. Compatible Super Destroyer and SEAF Vehicles builds can now use CCE to draw the Eagle 500 kg bomb and Patriot Hellbomb. The [RC 1 Workshop manifest](Workshop/manifest.json) and short menu text still document the earlier art package.
+This private candidate adds conventional explosions from compatible **SEAF Weapons Lite** builds. Super Destroyer and SEAF Vehicles can also use CCE for the Eagle 500 kg and Patriot Hellbomb clouds. All three integrations are optional.
 
 ## What changes in play
 
@@ -17,7 +17,7 @@ This is the private RC 3 source. Compatible Super Destroyer and SEAF Vehicles bu
 | Over 8 through 50 cells | A wider front, a rising column and a rolling crown, with a bounded cloud height |
 | Above 50 cells | Original visuals |
 
-**Craters** are cosmetic overlays. Soil shows a broad disturbance. Hard surfaces get a smaller scar. The artwork leaves terrain, movement cost, fertility and buildings alone. A normal HE mortar can also leave a cleanable blast mark. Antigrain warheads create a real, fillable pit in RimWorld 1.7. Soot blends over its rim and the pit keeps its usual movement penalty. Filling the pit leaves the cosmetic scorch to weather away. Scars last five dry days by default. Rain at an unroofed center accelerates weathering. Replacing the underlying terrain cuts away the changed tiles on the next weather check, within 250 ticks. A ground mark has a maximum radius of 14.45 cells, independent of the damage radius.
+**Craters** are cosmetic overlays. Soil shows a broad disturbance. Hard surfaces get a smaller scar. The artwork leaves terrain, movement cost, fertility and buildings alone. A normal HE mortar can leave RimWorld's own cleanable blast mark under the cosmetic artwork. Antigrain warheads create a real, fillable pit in RimWorld 1.7. Soot blends over its rim and the pit keeps its usual movement penalty. Filling the pit leaves the cosmetic scorch to weather away. Scars last five dry days by default. Rain at an unroofed center accelerates weathering. Replacing the underlying terrain cuts away the changed tiles on the next weather check, within 250 ticks. A ground mark has a maximum radius of 14.45 cells, independent of the damage radius.
 
 Water, thick roofs, open space and elevated CE detonations do not receive ground marks. CE heights over 0.35 count as airborne for presentation. The mod waits four ticks for CE to merge blasts before committing the ground mark. A map retains up to 64 marks. The oldest gives way when the next mark arrives.
 
@@ -54,11 +54,27 @@ If you used the 0.1.0 private playtest, first load a copy of the colony with thi
 
 - The mod follows circular `Bomb` and `BombSuper` events using the stock `BlastDry` cell effect. A weapon that bypasses those events, replaces the cell effect or disables visuals can retain its own presentation. EMP, gas, fire-only damage, custom cell lists, rings, cones and hidden origins are excluded.
 - Automatic replacement skips recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events. The Eagle and Hellbomb clouds require a partner that explicitly calls CCE. Older partners keep their existing behavior. The short landing print stays transient.
-- The automatic effect queue can show 16 simultaneous custom bursts per map, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
+- The shared effect queue can show 16 simultaneous custom bursts per map, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
 - This build covers explosions and their aftermath. Bullet contact effects from 0.1.0 are absent. Muzzle flashes and barrel heat are outside this version.
-- A CE 17.8 control with the original test mod absent reproduced load diagnostics for `damagedThings` when saving during an active CE explosion. This project does not patch CE's serializer. See the [changelog](CHANGELOG.md).
+- In CE 17.8, loading a save made during an active explosion can log duplicate and missing `damagedThings` references. The same diagnostics occurred with CCE present and absent. CCE leaves CE's serializer unchanged. For a clean test save, wait until the blasts finish.
 
 ## Optional integration for other mods
+
+### SEAF Weapons Lite
+
+Both combat backends expose [FieldEffects.ExplosionsV1](Source/ExplosionsV1.cs) in `FieldEffects.dll`. The first paired Lite build is **0.14.0 RC 5**. Both the local ID `seaf.helldivers2.lite` and the Workshop ID `mow.seafweapons.lite` work. Check the candidate revision or the presence of the method. The in-game version alone cannot distinguish RC 4 and RC 5.
+
+```csharp
+public static bool TryPresent(Verse.Explosion explosion);
+```
+
+Lite resolves the method once and calls it from the matched native `DamageWorker.ExplosionStart` before the first cell effect. Pass the exact running explosion once. The caller must confirm an armed, conventional impact and rule out interceptions, proximity bursts and expired time fuses. CCE requires a recognized Lite projectile on the visible current map. It also handles CE component explosions that have no weapon field.
+
+- **True** means CCE is covering the burst. It clears the matching `BlastDry` tint and adds one cosmetic crater when the surface and height allow it.
+- **False or no method** leaves the stock effects in place. Skip the Lite overlay and leave the stock tint alone. Never create another explosion to retry the call.
+- CE wall hits can show a burst without a mark. A native `Filth_BlastMark` request, such as GR‑8 HE, keeps its own visuals and filth. CE merges involving Lite keep native effects because the incoming round can merge before Lite confirms the hit.
+
+The API is specific to the two Lite IDs. Other weapon packs using ordinary circular explosions already use automatic detection. Quasar, Scorcher, Punisher Plasma and utility effects stay with Lite. The handoff never applies damage, calls a second detonation or plays sound.
 
 ### Mushroom clouds
 
@@ -131,6 +147,8 @@ The corresponding command-line options are `--game`, `--harmony` and `--ce`. The
 
 The reference build uses RimWorld 1.7.5041 rev1065, CE 17.8.0.0, Harmony for 1.7, and .NET SDK 6.0.202. The ordered game references and SHA-256 digests identify the exact local inputs. Development builds may use another compatible SDK via `--sdk`. After a source change, use the ordinary build until the new version has its own reviewed record.
 
+The [private packaging manifest](Workshop/manifest.json) identifies the base player archive and the three menu files used for the artwork edition. The short [menu description](Workshop/About.xml) replaces the detailed in-game text. The two original PNG files stay outside this source repository. Both editions use identical combat assemblies and definitions. Install only one.
+
 ## Source and credits
 
 | Area | Code |
@@ -139,6 +157,7 @@ The reference build uses RimWorld 1.7.5041 rev1065, CE 17.8.0.0, Harmony for 1.7
 | Per-map queue and camera visibility | [BlastLayer.cs](Source/BlastLayer.cs) |
 | Procedural masks and regular blasts | [Paint.cs](Source/Paint.cs) |
 | Large pressure fronts and columns | [Column.cs](Source/Column.cs) |
+| Lite explosion handoff | [ExplosionsV1.cs](Source/ExplosionsV1.cs) |
 | Partner clouds | [MushroomCloudsV1.cs](Source/MushroomCloudsV1.cs), [Eagle500.cs](Source/Eagle500.cs) and [Hellbomb.cs](Source/Hellbomb.cs) |
 | Weathering, persistence and migration | [Ground.cs](Source/Ground.cs) and [Crater.cs](Source/Crater.cs) |
 | Player settings and optional integration | [Settings.cs](Source/Settings.cs) and [GroundMarksV1.cs](Source/GroundMarksV1.cs) |
