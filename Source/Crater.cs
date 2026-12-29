@@ -9,7 +9,8 @@ namespace FieldEffects
     // A visual overlay. No terrain, filth, pathing or heat is written. Save only logical data.
     internal sealed class Crater : IExposable, IDisposable
     {
-        const int Day=60000, Life=5*Day;
+        static int Life => GroundMarksV1.CraterLifetimeTicks;
+        long Age(int now) => (long)now-born+rain;
         const float MaxRadius=14.45f;
         IntVec3 cell;
         int born, rain, seed, lastView;
@@ -20,6 +21,10 @@ namespace FieldEffects
         // A native antigrain pit remains selectable and fillable. Only the soot over it changes.
         RimWorld.Crater nativePit;
         bool dirty;
+        // Lazy per-cell alpha result, independent of camera and texture lifetime.
+        // Birth seed and radius are immutable. No additional save data.
+        byte[] coverage;
+        const byte Empty=1, Painted=2;
         int Side => 2*Mathf.CeilToInt(radius-.5f)+1;
         int Scale => Side==3 ? 48 : Side==5 ? 32 : Math.Min(16, 224/Side);
         int Width => Side*Scale;
@@ -56,17 +61,65 @@ namespace FieldEffects
         }
         internal bool Valid(Map map) => cell.InBounds(map) && float.IsFinite(radius) && radius>=.65f && radius<=MaxRadius
             && surface!=null && surface.Count==Side*Side && rain>=0 && rain<Life;
+        // Surface is a square. Reject tiles outside the disc before sampling.
+        bool InDisc(int i)
+        {
+            float edge=.5f-.5f/Scale;
+            float x=Mathf.Max(0,Math.Abs(i%Side-Side/2)-edge);
+            float z=Mathf.Max(0,Math.Abs(i/Side-Side/2)-edge);
+            return x*x+z*z<=radius*radius;
+        }
+        bool Covered(int i)
+        {
+            if(!InDisc(i)) return false;
+            coverage ??= new byte[Side*Side];
+            if(coverage[i]==0) coverage[i]=HasInk(i)?Painted:Empty;
+            return coverage[i]==Painted;
+        }
+        bool HasInk(int i)
+        {
+            // Erosion can leave every pixel transparent even inside the radius.
+            int s=Scale, u=i%Side*s, v=i/Side*s;
+            if(Soot(u+s/2,v+s/2).a!=0) return true;
+            for(int y=v;y<v+s;y++)
+                for(int x=u;x<u+s;x++)
+                    if(Soot(x,y).a!=0) return true;
+            return false;
+        }
+        bool Cleanable(Map map) => (long)GenTicks.TicksGame-born>=600 &&
+            Age(GenTicks.TicksGame)<Life && !cell.Fogged(map);
+
+        internal void Collect(Map map,HashSet<IntVec3> cells)
+        {
+            if(!Cleanable(map)) return;
+            for(int i=0;i<surface.Count;i++)
+            {
+                if(string.IsNullOrEmpty(surface[i])) continue;
+                var c=Tile(i);
+                if(c.InBounds(map) && map.areaManager.Home[c] && surface[i]==At(map,c) && Covered(i)) cells.Add(c);
+            }
+        }
+        internal bool MarkAt(Map map,IntVec3 c,bool clear)
+        {
+            int x=c.x-cell.x+Side/2, z=c.z-cell.z+Side/2;
+            if((uint)x>=Side || (uint)z>=Side) return false;
+            int i=z*Side+x;
+            if(string.IsNullOrEmpty(surface[i]) || !Cleanable(map) || surface[i]!=At(map,c) || !Covered(i)) return false;
+            if(clear) { surface[i]=""; dirty=true; }
+            return true;
+        }
+
         internal bool Weather(Map map,int now)
         {
             if(!cell.Roofed(map)) rain+=Mathf.RoundToInt(250*Mathf.Clamp01(map.weatherManager?.RainRate ?? 0));
-            if(now-born+rain>=Life) return false;
+            if(Age(now)>=Life) return false;
             if(mat!=null && now-lastView>600) Dispose();
             bool any=false;
             for(int i=0;i<surface.Count;i++)
             {
                 if(string.IsNullOrEmpty(surface[i])) continue;
                 if(surface[i]!=At(map,Tile(i))) { surface[i]=""; dirty=true; }
-                else any=true;
+                else if(!any && InDisc(i) && coverage?[i]!=Empty) any=true;
             }
             return any;
         }
@@ -161,7 +214,7 @@ namespace FieldEffects
         internal void Draw(Map map,CellRect view,int now,ref int lastBuild)
         {
             if(!view.ExpandedBy(Side/2).Contains(cell) || cell.Fogged(map)) return;
-            int age=now-born+rain;
+            long age=Age(now);
             if(age<4 || age>=Life) return;
             lastView=now;
             if(mat==null || dirty || (nativePit!=null && !nativePit.Spawned))
@@ -170,7 +223,7 @@ namespace FieldEffects
                 Build(map);
                 lastBuild=Time.frameCount;
             }
-            mat.color=new Color(1,1,1,Mathf.Clamp01((Life-age)/(float)(Life-Day)));
+            mat.color=new Color(1,1,1,Mathf.Clamp01((Life-age)/(Life*.8f)));
             Vector3 p=cell.ToVector3Shifted().WithY(AltitudeLayer.Filth.AltitudeFor());
             Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(p,Quaternion.identity,new Vector3(Side,1,Side)),mat,0);
         }

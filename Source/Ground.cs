@@ -11,6 +11,22 @@ namespace FieldEffects
         List<Crater> loading;
         List<Blast> pending;
 
+        internal void Collect(Map map, HashSet<IntVec3> cells)
+        {
+            foreach (var mark in marks) mark.Collect(map, cells);
+        }
+
+        internal bool HasMark(Map map, IntVec3 c)
+        {
+            foreach (var mark in marks) if (mark.MarkAt(map, c, false)) return true;
+            return false;
+        }
+
+        internal void ClearMarks(Map map, IntVec3 c)
+        {
+            foreach (var mark in marks) mark.MarkAt(map, c, true);
+        }
+
         internal void Tick(Map map)
         {
             if (blasts.Count == 0 && marks.Count == 0) return;
@@ -80,6 +96,7 @@ namespace FieldEffects
 
         internal static void Release(Map map)
         {
+            GroundMarksV1.Forget(map);
             var layer = Existing(map);
             if (layer == null) return;
             layers.Remove(map);

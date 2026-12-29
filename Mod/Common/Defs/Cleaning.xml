@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>CCE_CleanGroundMark</defName>
+    <driverClass>FieldEffects.JobDriver_CleanGroundMark</driverClass>
+    <reportString>cleaning ground marks.</reportString>
+  </JobDef>
+  <WorkGiverDef>
+    <defName>CCE_CleanGroundMarks</defName>
+    <label>clean ground marks</label>
+    <giverClass>FieldEffects.WorkGiver_CleanGroundMark</giverClass>
+    <workType>Cleaning</workType>
+    <priorityInType>1</priorityInType>
+    <verb>clean</verb>
+    <gerund>cleaning ground marks</gerund>
+    <scanThings>false</scanThings>
+    <scanCells>true</scanCells>
+    <requiredCapacities><li>Manipulation</li></requiredCapacities>
+  </WorkGiverDef>
+</Defs>

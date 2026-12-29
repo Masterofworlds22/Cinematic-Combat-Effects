@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 INFO = json.loads((ROOT / "build-info.json").read_text(encoding="utf-8"))
 BACKENDS = ("Vanilla", "CE")
 DLL = "FieldEffects.dll"
-METADATA = ("About/About.xml", "LoadFolders.xml")
+METADATA = ("About/About.xml", "LoadFolders.xml", "Common/Defs/Cleaning.xml")
 NOTICES = ("LICENSE", "LICENSES/Super-Destroyer.txt", "LICENSES/SEAF-Vehicles.txt", "THIRD_PARTY_NOTICES.md")
 
 

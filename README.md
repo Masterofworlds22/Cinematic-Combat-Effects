@@ -1,16 +1,12 @@
 # Cinematic Combat Effects
 
-**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 1**
+**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 2**
 
 A frag grenade kicks dirt out from under its fireball. A mortar shell throws a wider ring of dust and debris. A large warhead lifts a column of smoke with a rolling, incandescent crown. When the smoke clears, a dark bowl and a broken rim show where the blast hit.
 
 [Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** follows the explosion that RimWorld or Combat Extended (CE) creates. Conventional explosives from weapon packs can use the same visuals without per-weapon XML patches. The game and your combat mods remain responsible for ammunition, ballistics, fuses, fragmentation, damage, fires and sound.
 
-## Workshop build 1.0.0-rc.1
-
-The public build keeps the package ID `mow.fieldeffects`, both compiled backends, the load rules and the full license bundle. Replace `About/About.xml` with `Workshop/About.xml` for the short menu text. Include the original project credits in the listing.
-
-[Workshop inputs and hashes](Workshop/manifest.json) identify the player ZIP and the changed files, including the external native icon and preview. The artwork is distributed separately.
+This is the private RC 2 source. The [RC 1 Workshop manifest](Workshop/manifest.json) and short menu text document the earlier art package. They do not describe the RC 2 distribution.
 
 ## What changes in play
 
@@ -21,30 +17,68 @@ The public build keeps the package ID `mow.fieldeffects`, both compiled backends
 | Over 8 through 50 cells | A wider front, a rising column and a rolling crown, with a bounded cloud height |
 | Above 50 cells | Original visuals |
 
-**Craters** are cosmetic overlays. Soil shows a broad disturbance. Hard surfaces get a smaller scar. The artwork leaves terrain, movement cost, fertility and buildings alone. A normal HE mortar can also leave a cleanable blast mark. Antigrain warheads create a real, fillable pit in RimWorld 1.7. Soot blends over its rim and the pit keeps its usual movement penalty. Filling the pit leaves the cosmetic scorch to weather away. Scars last up to five in-game days. Rain at an unroofed center accelerates weathering. Replacing the underlying terrain cuts away the changed tiles on the next weather check, within 250 ticks. A ground mark has a maximum radius of 14.45 cells, independent of the damage radius.
+**Craters** are cosmetic overlays. Soil shows a broad disturbance. Hard surfaces get a smaller scar. The artwork leaves terrain, movement cost, fertility and buildings alone. A normal HE mortar can also leave a cleanable blast mark. Antigrain warheads create a real, fillable pit in RimWorld 1.7. Soot blends over its rim and the pit keeps its usual movement penalty. Filling the pit leaves the cosmetic scorch to weather away. Scars last five dry days by default. Rain at an unroofed center accelerates weathering. Replacing the underlying terrain cuts away the changed tiles on the next weather check, within 250 ticks. A ground mark has a maximum radius of 14.45 cells, independent of the damage radius.
 
 Water, thick roofs, open space and elevated CE detonations do not receive ground marks. CE heights over 0.35 count as airborne for presentation. The mod waits four ticks for CE to merge blasts before committing the ground mark. A map retains up to 64 marks. The oldest gives way when the next mark arrives.
+
+## Ground mark settings
+
+Open **Options → Mod settings → Cinematic Combat Effects**. These settings apply across saves.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| Blast craters | 5 days | Duration of CCE craters and participating blast marks |
+| Burn marks from compatible mods | 5 days | Independent duration for marks such as laser scorching supplied by an integration |
+| Allow cleaners to remove ground marks in the Home area | Off | Adds low-priority work for pawns assigned to Cleaning |
+
+Both durations range from a quarter of a day to 30 days, in quarter-day steps. CCE craters hold their full strength for the first fifth of their lifetime, then fade. Shortening the duration can remove existing marks. Lengthening it cannot recover marks already discarded. The burn setting has no effect on vanilla fires, scorch filth or cosmetic craters.
+
+With cleaning enabled, each job clears one Home cell across the participating cosmetic layers. CCE waits 600 ticks after a blast before offering its own tiles. The job takes 60 ticks after the pawn arrives. It respects allowed areas, reservations, fog and fire on the target. The pawn stops if the tile leaves Home or the setting is switched off. Cleaning leaves ordinary filth and fillable craters to RimWorld.
 
 ## Install
 
 1. Use RimWorld 1.7 and [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). [Combat Extended](https://github.com/CombatExtended-Continued/CombatExtended) is optional. No expansions, weapon packs, vehicles or Super Destroyer installation are required.
 2. Extract the mod folder into the game's local Mods directory. Check that the path ends in `Mods/CinematicCombatEffects/About/About.xml`. For a source build, copy `Build/CinematicCombatEffects` to the same location.
-3. Keep any old copy of **Field Effects** outside active mod directories. The package ID remains `mow.fieldeffects` for continuity. Enable **Cinematic Combat Effects** after Harmony and CE. [LoadFolders.xml](Mod/LoadFolders.xml) selects one assembly automatically.
+3. Keep any old copy of **Field Effects** outside active mod directories. The package ID remains `mow.fieldeffects` for continuity. Enable **Cinematic Combat Effects** after Harmony and CE. [LoadFolders.xml](Mod/LoadFolders.xml) loads the shared cleaning definitions and selects one assembly automatically. Keep the entire mod folder together.
 4. **Disable Better Explosions.** The two mods replace the same blast visuals. The metadata declares `nephlite.advexplosions` incompatible.
 
 ### Saves
 
 Start with a backup of your colony. The mod saves the terrain mask, location, age and seed of each ground mark and any marks still in the merge window. Flash and smoke animations are transient. Removing the mod hides its marks. Saving without it discards them from the new save.
 
+**Before removal**, turn off Home cleaning, let time advance until any in-progress or queued ground-cleaning jobs have ended, then make a fresh save. RimWorld can save the custom job and its driver while work is underway.
+
 If you used the 0.1.0 private playtest, first load a copy of the colony with this version enabled and save into a new slot. The legacy reader converts the old map component to optional fields. Removing the original playtest directly can leave an unresolved component name.
 
 ### Scope and compatibility
 
 - The mod follows circular `Bomb` and `BombSuper` events using the stock `BlastDry` cell effect. A weapon that bypasses those events, replaces the cell effect or disables visuals can retain its own presentation. EMP, gas, fire-only damage, custom cell lists, rings, cones and hidden origins are excluded.
-- Recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events keep their own effects. The Patriot self-destruct remains under that mod's control.
+- Recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events keep their own effects. Patriot's Hellbomb uses the Super Destroyer blast path. A compatible Super Destroyer integration can expose its saved imprint once. The short landing print stays transient.
 - A map can show 16 simultaneous custom bursts, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
 - This build covers explosions and their aftermath. Bullet contact effects from 0.1.0 are absent. Muzzle flashes and barrel heat are outside this version.
 - A CE 17.8 control with the original test mod absent reproduced load diagnostics for `damagedThings` when saving during an active CE explosion. This project does not patch CE's serializer. See the [changelog](CHANGELOG.md).
+
+## Optional integration for other mods
+
+The [GroundMarksV1 contract](Source/GroundMarksV1.cs) is identical in both backends. A partner owns its visuals, saved marks, rain accounting and fallback. Resolve `FieldEffects.GroundMarksV1` in `FieldEffects.dll` after assemblies load, for example with Harmony's `AccessTools.TypeByName`. Bind the getters once and read their current values as marks age. Avoid a hard assembly reference. Keep the stock fallback available if the API is missing.
+
+```csharp
+public static int CraterLifetimeTicks { get; }
+public static int BurnLifetimeTicks { get; }
+public static bool HomeCleaningEnabled { get; }
+public static bool Register(string id,
+    Action<Map, HashSet<IntVec3>> collect,
+    Func<Map, IntVec3, bool> has,
+    Func<Map, IntVec3, bool> clear);
+```
+
+The duration range is 15,000 to 1,800,000 ticks with a default of 300,000. Register once with a unique package ID at startup, even when Home cleaning is off. Blank or duplicate IDs and missing callbacks return false. Use static callbacks on the supplied map without retaining it or consuming simulation randomness.
+
+- `collect` adds currently cleanable cosmetic cells to the supplied set. CCE owns Home filtering, deduplication and job scheduling. Do not retain the set. Discovery can lag by up to 120 ticks.
+- `has` checks current membership cheaply, including expiry. A stale candidate cannot authorize removal.
+- `clear` removes only the provider's eligible cosmetic layers at this one cell. Return true if changed. Never remove gameplay objects or start a second job.
+
+An exception disables that provider's cleaning callbacks for the session and logs a warning. The other layers continue to participate. Registration never submits another explosion or draws another imprint.
 
 ## Build from source
 
@@ -65,7 +99,7 @@ The corresponding command-line options are `--game`, `--harmony` and `--ce`. The
 
 | Command | Result |
 | --- | --- |
-| `python build.py` | Both backends, metadata, three license texts and source notices under `Build/CinematicCombatEffects/` |
+| `python build.py` | Both backends, shared job definitions, metadata, three license texts and source notices under `Build/CinematicCombatEffects/` |
 | `python build.py --backend Vanilla` | Vanilla DLL under `Build/Vanilla/` without CE |
 | `python build.py --backend CE` | CE DLL under `Build/CE/` |
 | `python build.py --verify` | Verify source, metadata, notices, compiler, dependency and DLL hashes against [build-info.json](build-info.json) |
@@ -82,6 +116,8 @@ The reference build uses RimWorld 1.7.5041 rev1065, CE 17.8.0.0, Harmony for 1.7
 | Procedural masks and regular blasts | [Paint.cs](Source/Paint.cs) |
 | Large pressure fronts and columns | [Column.cs](Source/Column.cs) |
 | Weathering, persistence and migration | [Ground.cs](Source/Ground.cs) and [Crater.cs](Source/Crater.cs) |
+| Player settings and optional integration | [Settings.cs](Source/Settings.cs) and [GroundMarksV1.cs](Source/GroundMarksV1.cs) |
+| Home cleaning | [Cleaning.cs](Source/Cleaning.cs) and [definitions](Mod/Common/Defs/Cleaning.xml) |
 
 Includes original work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) and [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22**. The Eagle and autocannon effects informed the smaller blasts and craters. The Patriot self-destruct supplied the large-blast choreography.
 

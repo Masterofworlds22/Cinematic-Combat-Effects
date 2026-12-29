@@ -11,7 +11,7 @@ using CombatExtended;
 #endif
 
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.1")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.2")]
 
 namespace FieldEffects
 {
@@ -52,9 +52,9 @@ namespace FieldEffects
 #if FIELD_CE
                 Observe(typeof(ExplosionCE), nameof(ExplosionCE.StartExplosionCE), nameof(Started));
                 Observe(typeof(ExplosionCE), nameof(ExplosionCE.MergeWith), nameof(Merged), nameof(Merging));
-                Log.Message(Tag + "1.0.0 RC 1 active with Combat Extended");
+                Log.Message(Tag + "1.0.0 RC 2 active with Combat Extended");
 #else
-                Log.Message(Tag + "1.0.0 RC 1 active without Combat Extended");
+                Log.Message(Tag + "1.0.0 RC 2 active without Combat Extended");
 #endif
             }
             catch (Exception ex)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 RC 2 · Shared ground marks
+
+- Added independent crater and burn durations from 0.25 to 30 dry days. Both default to five days. Existing marks retain their age and rain history.
+- Added optional Home area cleaning for cosmetic marks. It starts off. Each job cleans a single cell while leaving gameplay craters and regular filth in place.
+- Added the optional `FieldEffects.GroundMarksV1` integration for both combat backends. Participating mods keep their own rendering and saved data. The original blast exclusions remain in place.
+- Added shared job definitions to the mod folder. Keep the entire folder together when updating.
+
 ## 1.0.0-rc.1 Workshop packaging
 
 - Added the Workshop icon, preview and shorter menu text. Both RC 1 assemblies and all credits remain in the package.
