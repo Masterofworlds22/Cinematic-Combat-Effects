@@ -1,12 +1,12 @@
 # Cinematic Combat Effects
 
-**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 2**
+**Explosions and craters · RimWorld 1.7 · 1.0.0 RC 3**
 
 A frag grenade kicks dirt out from under its fireball. A mortar shell throws a wider ring of dust and debris. A large warhead lifts a column of smoke with a rolling, incandescent crown. When the smoke clears, a dark bowl and a broken rim show where the blast hit.
 
 [Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** follows the explosion that RimWorld or Combat Extended (CE) creates. Conventional explosives from weapon packs can use the same visuals without per-weapon XML patches. The game and your combat mods remain responsible for ammunition, ballistics, fuses, fragmentation, damage, fires and sound.
 
-This is the private RC 2 source. The [RC 1 Workshop manifest](Workshop/manifest.json) and short menu text document the earlier art package. They do not describe the RC 2 distribution.
+This is the private RC 3 source. Compatible Super Destroyer and SEAF Vehicles builds can now use CCE to draw the Eagle 500 kg bomb and Patriot Hellbomb. The [RC 1 Workshop manifest](Workshop/manifest.json) and short menu text still document the earlier art package.
 
 ## What changes in play
 
@@ -53,14 +53,38 @@ If you used the 0.1.0 private playtest, first load a copy of the colony with thi
 ### Scope and compatibility
 
 - The mod follows circular `Bomb` and `BombSuper` events using the stock `BlastDry` cell effect. A weapon that bypasses those events, replaces the cell effect or disables visuals can retain its own presentation. EMP, gas, fire-only damage, custom cell lists, rings, cones and hidden origins are excluded.
-- Recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events keep their own effects. Patriot's Hellbomb uses the Super Destroyer blast path. A compatible Super Destroyer integration can expose its saved imprint once. The short landing print stays transient.
-- A map can show 16 simultaneous custom bursts, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
+- Automatic replacement skips recognized Super Destroyer, SEAF Weapons Lite and SEAF Vehicles Patriot events. The Eagle and Hellbomb clouds require a partner that explicitly calls CCE. Older partners keep their existing behavior. The short landing print stays transient.
+- The automatic effect queue can show 16 simultaneous custom bursts per map, including at most three large columns. Additional blasts keep their native visuals and receive no extra marks while the queue is full. Only one crater texture is built per map per rendered frame.
 - This build covers explosions and their aftermath. Bullet contact effects from 0.1.0 are absent. Muzzle flashes and barrel heat are outside this version.
 - A CE 17.8 control with the original test mod absent reproduced load diagnostics for `damagedThings` when saving during an active CE explosion. This project does not patch CE's serializer. See the [changelog](CHANGELOG.md).
 
 ## Optional integration for other mods
 
-The [GroundMarksV1 contract](Source/GroundMarksV1.cs) is identical in both backends. A partner owns its visuals, saved marks, rain accounting and fallback. Resolve `FieldEffects.GroundMarksV1` in `FieldEffects.dll` after assemblies load, for example with Harmony's `AccessTools.TypeByName`. Bind the getters once and read their current values as marks age. Avoid a hard assembly reference. Keep the stock fallback available if the API is missing.
+### Mushroom clouds
+
+Compatible versions of Super Destroyer and SEAF Vehicles can bind [FieldEffects.MushroomCloudsV1](Source/MushroomCloudsV1.cs) in `FieldEffects.dll`. Both assemblies expose these static methods. Resolve the exact signature once after assemblies load. Check the cloud method itself, since RC 2 exposes only the ground mark API.
+
+```csharp
+public static void DrawEagle500(Verse.Map map, UnityEngine.Vector3 point,
+    int ageTicks, int seed, bool water, bool hard);
+public static void DrawHellbomb(Verse.Map map, Verse.IntVec3 cell,
+    int ageTicks, int seed, float radius);
+```
+
+Call **one** method per event per rendered frame from the map draw callback. Keep the seed and contact point stable. Compute age in game ticks from the saved detonation time, including after a pause or reload.
+
+| Event | Arguments and lifetime | Who handles the rest |
+| --- | --- | --- |
+| Eagle 500 kg strike | Use the impact X and Z, surface flags and ages 0–225. CCE sets the draw altitude. | Super Destroyer keeps the strike, camera and ground imprint. |
+| Patriot self-destruct | Use the centered ground cell, hull seed, 24-cell radius and ages 0–271. The renderer accepts finite radii above zero through 50. | Patriot keeps the fuse and detonation. Super Destroyer can supply one imprint and camera response. Skip its Eagle cloud. |
+
+For the combined Patriot path, check that Super Destroyer exposes `SentryPresentation.EagleCloudsEnabled` and that it returns true before asking it for the imprint. Older Super Destroyer builds can draw their own cloud on that call. Use the stock fallback when the split is unavailable.
+
+These calls draw the flash, rising column, rolling crown and debris. They create no explosion, damage, sound, shake, saved object or ground mark. A hidden origin, an inactive map or an expired age produces no draw. Do not add a second flash or an automatic large-blast effect. If the method is unavailable, the caller should use a single stock flash at detonation and skip the custom cloud.
+
+### Ground marks
+
+The [GroundMarksV1 contract](Source/GroundMarksV1.cs) is identical in both backends. A partner owns its mark rendering, saved marks, rain accounting and fallback. Resolve `FieldEffects.GroundMarksV1` in `FieldEffects.dll` after assemblies load, for example with Harmony's `AccessTools.TypeByName`. Bind the getters once and read their current values as marks age. Avoid a hard assembly reference. Keep the stock fallback available if the API is missing.
 
 ```csharp
 public static int CraterLifetimeTicks { get; }
@@ -115,6 +139,7 @@ The reference build uses RimWorld 1.7.5041 rev1065, CE 17.8.0.0, Harmony for 1.7
 | Per-map queue and camera visibility | [BlastLayer.cs](Source/BlastLayer.cs) |
 | Procedural masks and regular blasts | [Paint.cs](Source/Paint.cs) |
 | Large pressure fronts and columns | [Column.cs](Source/Column.cs) |
+| Partner clouds | [MushroomCloudsV1.cs](Source/MushroomCloudsV1.cs), [Eagle500.cs](Source/Eagle500.cs) and [Hellbomb.cs](Source/Hellbomb.cs) |
 | Weathering, persistence and migration | [Ground.cs](Source/Ground.cs) and [Crater.cs](Source/Crater.cs) |
 | Player settings and optional integration | [Settings.cs](Source/Settings.cs) and [GroundMarksV1.cs](Source/GroundMarksV1.cs) |
 | Home cleaning | [Cleaning.cs](Source/Cleaning.cs) and [definitions](Mod/Common/Defs/Cleaning.xml) |

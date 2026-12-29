@@ -16,9 +16,11 @@
     <li>mow.superdestroyer</li><li>mow.seafweapons.lite</li><li>mow.seafvehicles.patriot</li>
     <li>seaf.vehicles.patriot</li><li>superdestroyer.prototype</li><li>seaf.helldivers2.lite</li>
   </loadAfter>
-  <description>Explosions | 1.0.0 RC 2
+  <description>Explosions | 1.0.0 RC 3
 
 Grenades kick up dirt and spray. Larger blasts send out a pressure wave and lift a rolling column of fire and smoke. Ground blasts leave cosmetic craters that fade over five dry days by default. Choose separate lifetimes for craters and compatible burn marks in Mod Settings. Optional Home area cleaning is off by default. Effects follow blast radius, terrain and detonation height. Damage and weapon behavior stay with the game and your combat mods.
+
+Compatible versions of Super Destroyer and SEAF Vehicles can use distinct mushroom clouds for the Eagle 500 kg bomb and Patriot Hellbomb.
 
 Requires Harmony. Combat Extended is optional and detected automatically. Supports conventional circular Bomb and BombSuper blasts up to 50 cells. Incompatible with Better Explosions. Other mods that supply their own blast effects can take precedence. Use one copy only, in place of the old Field Effects test.
 

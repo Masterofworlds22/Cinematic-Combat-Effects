@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 RC 3 · Eagle and Hellbomb clouds
+
+- Added the optional `FieldEffects.MushroomCloudsV1` draw calls for vanilla combat and Combat Extended. The Eagle 500 kg strike uses its 226-tick sequence. The Patriot Hellbomb uses its own 272-tick flash, pressure front, stem, crown and ejecta.
+- Each event uses one cloud. The caller keeps its detonation clock, gameplay and sound. Super Destroyer can still provide the ground mark and camera response for a Patriot detonation.
+- Kept the existing automatic effect exclusions, generic large-blast appearance, crater and burn settings, cleaning jobs and save format. Older partner versions continue to use their own fallback behavior.
+
 ## 1.0.0 RC 2 · Shared ground marks
 
 - Added independent crater and burn durations from 0.25 to 30 dry days. Both default to five days. Existing marks retain their age and rain history.

@@ -10,7 +10,7 @@ Describe what you saw, what you expected and how often it occurs.
 
 ## How can we reproduce it?
 
-Include the weapon, ammunition, target, surface and approximate blast size. Mention airbursts, overlapping detonations, camera zoom, save or reload, and any other enabled explosion effects. For a crater, include terrain changes, weather, the selected lifetime and elapsed game time. For cleaning, include the Home setting, Home area boundary, pawn restrictions and any save or reload during the job. For duplicate effects, check whether Better Explosions was active.
+Include the weapon, ammunition, target, surface and approximate blast size. Mention airbursts, overlapping detonations, camera zoom, save or reload, and any other enabled explosion effects. For a crater, include terrain changes, weather, the selected lifetime and elapsed game time. For cleaning, include the Home setting, Home area boundary, pawn restrictions and any save or reload during the job. For duplicate effects, check whether Better Explosions was active. For an Eagle 500 kg strike or Patriot self-destruct, include the Super Destroyer and SEAF Vehicles versions and say whether the flash, cloud or ground mark was missing or duplicated.
 
 ## Setup
 

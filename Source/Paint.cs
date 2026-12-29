@@ -117,8 +117,13 @@ namespace FieldEffects
         static void Sheet(Material mat,Vector3 p,float size,float height,float angle,Color c,float opacity)
         {
             if (opacity<.008f || size<.01f || height<.01f) return;
+            Submit(mat,glow,p,size,height,angle,c,opacity);
+        }
+
+        static void Submit(Material mat,Material additive,Vector3 p,float size,float height,float angle,Color c,float opacity)
+        {
             var pose=Matrix4x4.TRS(p,Quaternion.AngleAxis(angle,Vector3.up),new Vector3(size,1,height));
-            if (ReferenceEquals(mat,glow))
+            if (ReferenceEquals(mat,additive))
             {
                 light.DrawMesh(MeshPool.plane10,pose,mat,0,new Color(c.r*opacity,c.g*opacity,c.b*opacity,1),true);
                 return;
