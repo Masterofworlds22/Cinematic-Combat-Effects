@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Cinematic Combat Effects</name>
+  <author>Masterofworlds22</author>
+  <packageId>mow.fieldeffects</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
+  </modDependencies>
+  <incompatibleWith>
+    <li>nephlite.advexplosions</li>
+  </incompatibleWith>
+  <loadAfter>
+    <li>brrainz.harmony</li><li>CETeam.CombatExtended</li>
+    <li>mow.superdestroyer</li><li>mow.seafweapons.lite</li><li>mow.seafvehicles.patriot</li>
+    <li>seaf.vehicles.patriot</li><li>superdestroyer.prototype</li><li>seaf.helldivers2.lite</li>
+  </loadAfter>
+  <description>Explosions throw up dirt, water and smoke and leave craters that fade with time. Incompatible with Better Explosions.</description>
+</ModMetaData>

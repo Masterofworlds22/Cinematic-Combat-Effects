@@ -78,3 +78,9 @@
 *.mp3
 *.mp4
 *.mkv
+
+# Public package metadata and source conversion. Media stays outside Git.
+!/Workshop/
+/Workshop/*
+!/Workshop/About.xml
+!/Workshop/manifest.json

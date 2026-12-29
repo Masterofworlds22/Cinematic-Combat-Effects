@@ -6,6 +6,12 @@ A frag grenade kicks dirt out from under its fireball. A mortar shell throws a w
 
 [Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** follows the explosion that RimWorld or Combat Extended (CE) creates. Conventional explosives from weapon packs can use the same visuals without per-weapon XML patches. The game and your combat mods remain responsible for ammunition, ballistics, fuses, fragmentation, damage, fires and sound.
 
+## Workshop build 1.0.0-rc.1
+
+The public build keeps the package ID `mow.fieldeffects`, both compiled backends, the load rules and the full license bundle. Replace `About/About.xml` with `Workshop/About.xml` for the short menu text. Include the original project credits in the listing.
+
+[Workshop inputs and hashes](Workshop/manifest.json) identify the player ZIP and the changed files, including the external native icon and preview. The artwork is distributed separately.
+
 ## What changes in play
 
 | Blast radius | Presentation |

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "About/About.xml": "9edede88a9dda8fb2af17f25a92072f94519e82bd4820bd9235dac6c98b887e4",
+    "About/ModIcon.png": "35becf884fa56c42fbbfca635de315bdc9cbd1308f8d61694d6adc97546a5456",
+    "About/Preview.png": "f92045eb06ef3293166f758f32715e358240e934230b3a2dced8b8954f71aa86"
+  },
+  "packageId": "mow.fieldeffects",
+  "player": "CinematicCombatEffects-1.0.0-rc.1-RW1.7.zip",
+  "playerSha256": "d020db57e8b31c1f6d1bd0557a720e65e0a2ca96a18b9920e661e98da632f047",
+  "version": "1.0.0-rc.1"
+}

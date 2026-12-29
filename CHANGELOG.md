@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.1 Workshop packaging
+
+- Added the Workshop icon, preview and shorter menu text. Both RC 1 assemblies and all credits remain in the package.
+
 ## 1.0.0 RC 1 · Explosions and craters
 
 - Changed the in-game name from Field Effects to Cinematic Combat Effects. Retained the package ID and automatic CE selection.
