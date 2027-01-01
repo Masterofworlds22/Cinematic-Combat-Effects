@@ -165,7 +165,9 @@ The [private packaging manifest](Workshop/manifest.json) identifies the base pla
 
 Includes original work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) and [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22**. The Eagle and autocannon effects informed the smaller blasts and craters. The Patriot self-destruct supplied the large-blast choreography.
 
-The [Cinematic Combat Effects Attribution License](LICENSE) permits modification, forks, maintenance, redistribution and reuse of original work. Keep the license with copies. When publicly redistributing substantial portions, visibly credit Masterofworlds22 and link to the [original project](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) on each listing you control, including Steam Workshop and Nexus Mods descriptions and GitHub READMEs. Keep the [Super Destroyer](LICENSES/Super-Destroyer.txt) and [SEAF Vehicles](LICENSES/SEAF-Vehicles.txt) license texts and credits with the work adapted from each. See [third-party notices](THIRD_PARTY_NOTICES.md).
+[Cinematic Combat Effects](https://github.com/Masterofworlds22/Cinematic-Combat-Effects) by **Masterofworlds22** uses [CC BY-NC-ND 4.0 with additional permissions](LICENSE) for the original material covered by the license. You can share it unchanged for noncommercial purposes with credit and the required notices.
+
+You can publish free translations, compatibility patches and original add-ons that require this mod. Freely accessible monetized gameplay videos, livestreams and voluntary tips are welcome. Paid copies, paywalls and paid early access are outside these permissions. See [third-party notices](THIRD_PARTY_NOTICES.md) for separate rights and credits. The [Super Destroyer](LICENSES/Super-Destroyer.txt) and [SEAF Vehicles](LICENSES/SEAF-Vehicles.txt) terms accompany their contributions.
 
 ## Unofficial community mod
 

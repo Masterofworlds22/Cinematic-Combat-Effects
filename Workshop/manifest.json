@@ -1,11 +1,14 @@
 {
+  "archive": "mow.fieldeffects-1.0.0-rc.4-RW1.7.zip",
+  "archiveSha256": "5a9ef3106b28e8dbdab895e7d58e0d4a8edcba9640a040ff63ee113cd0dd6072",
   "files": {
     "About/About.xml": "9edede88a9dda8fb2af17f25a92072f94519e82bd4820bd9235dac6c98b887e4",
     "About/ModIcon.png": "35becf884fa56c42fbbfca635de315bdc9cbd1308f8d61694d6adc97546a5456",
     "About/Preview.png": "f92045eb06ef3293166f758f32715e358240e934230b3a2dced8b8954f71aa86"
   },
   "packageId": "mow.fieldeffects",
+  "payload": "425563f6757bd73ec74fccd2ecb4923cfab69e2e9a849febc88a6e489ad1bbdc",
   "player": "CinematicCombatEffects-1.0.0-rc.4-RW1.7.zip",
-  "playerSha256": "20f97d08879f8bf510ffa6bb8d731cc07954e1fad4d19e2ce576e193b65bef0d",
+  "playerSha256": "99bcd37465960dc7dfdcaf33def4fc4dc9346d47fba08865fb0ad4f23311bbc4",
   "version": "1.0.0-rc.4"
 }

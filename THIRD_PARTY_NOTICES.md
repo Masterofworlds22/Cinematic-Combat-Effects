@@ -1,18 +1,18 @@
 # Third-party notices and source credits
 
-The [Cinematic Combat Effects Attribution License 1.0](LICENSE) covers the project's original work to the extent the author can license it. Other material retains its own rights and terms.
+The [CC BY-NC-ND 4.0 license and additional permissions](LICENSE) cover the project's original work to the extent the author can license it. Other material retains its own rights and terms.
 
 ## Super Destroyer
 
 Cinematic Combat Effects includes work from [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by **Masterofworlds22**. The main 500 kg detonation in [Eagle500.cs](Source/Eagle500.cs) preserves the Super Destroyer flash, turbulent stem, smoke, lighting and debris. The procedural effects in [Paint.cs](Source/Paint.cs) adapt the Eagle and autocannon renderers. The weathering overlay in [Crater.cs](Source/Crater.cs) adapts the Eagle ground mark. The portable compiler workflow follows that project's approach.
 
-The [original Super Destroyer Attribution License 1.0](LICENSES/Super-Destroyer.txt) accompanies this source. Preserve that license and credit when reusing substantial parts of that work. Keep the applicable license texts and these notices with compiled distributions or in their accompanying documentation.
+See the [Super Destroyer license and additional permissions](LICENSES/Super-Destroyer.txt) for the original project’s terms.
 
 ## SEAF Vehicles
 
 Cinematic Combat Effects includes work from [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22**. The pressure front, stem, crown and ejecta in [Column.cs](Source/Column.cs) adapt the original procedural rendering code for the Patriot self-destruct. The separate [Hellbomb renderer](Source/Hellbomb.cs) adapts the Patriot’s original 272-tick overlay and its sampling and color functions. No vehicle models, game assets, sound effects or other recordings are included.
 
-The [original SEAF Vehicles Attribution License 1.0](LICENSES/SEAF-Vehicles.txt) accompanies this source. Retain the notice and terms. Give visible credit and link to the original project when distributing substantial portions publicly.
+See the [SEAF Vehicles license and additional permissions](LICENSES/SEAF-Vehicles.txt) for the original project’s terms.
 
 ## RimWorld
 

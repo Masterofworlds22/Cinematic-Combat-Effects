@@ -2,6 +2,7 @@
 
 ## 1.0.0 RC 4 · SEAF Weapons Lite and startup materials
 
+- Updated the license to [CC BY-NC-ND 4.0 with additional permissions](LICENSE) on 1 January 2027. The game files are unchanged.
 - Added a direct, optional explosion handoff for SEAF Weapons Lite 0.14.0 RC 5 on vanilla combat and Combat Extended. Both package IDs retain their automatic exclusions, so older Lite builds continue to draw their own effects.
 - A confirmed conventional detonation can use one CCE burst and, where appropriate, one cosmetic crater. Elevated CE wall hits can show a burst without a crater. The GR‑8 HE's native blast mark, aerial fuse effects, shield interceptions, utilities, Quasar and plasma effects retain their own presentation.
 - Both the main renderer and its cloud renderer now declare their material initialization to RimWorld. Shared materials initialize once on the main thread, whichever renderer runs first. The change removes the developer warning without changing the cloud artwork.
